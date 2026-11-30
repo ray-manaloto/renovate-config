@@ -1,0 +1,2 @@
+amends "package://github.com/jdx/hk/releases/download/v1.0.0/hk@1.0.0#/Config.pkl"
+import "https://raw.githubusercontent.com/ray-manaloto/hk-config/v1.0.1/presets.pkl"

@@ -19,4 +19,8 @@ lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 
 [tasks.check]
 description = "Validate the preset and this repository's own Renovate config"
-run = "renovate-config-validator --strict default.json .github/renovate.json5"
+run = "renovate-config-validator --strict --no-global default.json .github/renovate.json5"
+
+[tasks.test]
+description = "Look up the fixture repo with the preset and assert approvals, grouping and release age (needs GITHUB_COM_TOKEN or GITHUB_TOKEN)"
+run = "bash test/lookup.sh"

@@ -32,6 +32,10 @@ jobs:
           version: 2026.11.16
       - name: Validate the Renovate configs
         run: mise run check
+      - name: Look up the fixtures with the preset
+        env:
+          GITHUB_COM_TOKEN: ${{ github.token }}
+        run: mise run test
   ci-check:
     # The one required check. It runs only when a needed job failed or was
     # cancelled, and a skipped required check counts as passed.
