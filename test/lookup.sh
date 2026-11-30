@@ -23,4 +23,4 @@ LOG_LEVEL="${LOG_LEVEL:-info}" renovate --platform=local --dry-run=lookup \
 }
 # The renovate package sits beside node_modules/.bin, where the binary resolves.
 RENOVATE_DIR="$(cd "$(dirname "$(command -v renovate)")/../renovate" && pwd)" \
-	node "$root/test/assert-lookup.mjs" "$report" "$work/renovate.log"
+	node "$root/test/assert-lookup.mjs" "$report"

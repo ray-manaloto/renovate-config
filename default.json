@@ -85,14 +85,19 @@
   ],
   "packageRules": [
     {
-      "description": "Node: allow current (odd) releases but not pre-release suffixes",
+      "matchDepNames": [
+        "node"
+      ],
+      "ignoreUnstable": false
+    },
+    {
+      "description": "Node: no pre-release suffixes",
       "matchDepNames": [
         "node"
       ],
       "matchDatasources": [
         "node-version"
       ],
-      "ignoreUnstable": false,
       "allowedVersions": "!/-/"
     },
     {
@@ -125,7 +130,9 @@
     {
       "matchFileNames": [
         "**/mise.toml",
+        "**/mise.*.toml",
         "**/.mise.toml",
+        "**/.mise.*.toml",
         "**/mise/config.toml",
         "**/.mise/config.toml"
       ],

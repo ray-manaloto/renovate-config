@@ -76,7 +76,7 @@ console.table(table);
 
 // 1. The mise group: every pin site lands on one branch.
 const mise = resolved.filter(
-	(r) => ["jdx/mise", "ghcr.io/jdx/mise"].includes(r.dep.packageName) && r.update.updateType !== "pinDigest",
+	(r) => ["jdx/mise", "ghcr.io/jdx/mise"].includes(r.dep.packageName) && r.update.updateType !== "pinDigest" && r.update.updateType !== "major",
 );
 const miseSites = new Set(mise.map((r) => `${r.manager}:${r.packageFile}`));
 check(
@@ -102,7 +102,7 @@ for (const r of policy) {
 }
 
 // 4. Release age: one hour from the preset, none for jdx and ray-manaloto.
-const third = resolved.filter((r) => ["node", "actions/checkout"].includes(r.dep.depName) && r.update.updateType !== "pin");
+const third = resolved.filter((r) => ["node", "actions/checkout"].includes(r.dep.depName) && r.update.updateType !== "pin" && r.update.updateType !== "pinDigest");
 check(third.length > 0 && third.every((r) => r.config.minimumReleaseAge === "1 hour"), "third-party updates carry minimumReleaseAge 1 hour");
 check(third.every((r) => r.config.minimumReleaseAgeBehaviour === "timestamp-required"), "third-party updates require a release timestamp");
 const own = resolved.filter((r) => ["ray-manaloto/hk-config", "jdx/mise", "jdx/hk"].includes(r.dep.packageName) || r.dep.packageName === "ghcr.io/jdx/mise");
@@ -115,14 +115,17 @@ const pins = resolved.filter((r) => ["pin", "pinDigest"].includes(r.update.updat
 check(pins.length > 0 && pins.every((r) => !r.config.minimumReleaseAge), "pin and pinDigest updates carry no release age");
 
 // 5. requires-python must never be rewritten to a pin.
+const pep = (files.pep621 ?? []).flatMap((e) => e.deps).filter((d) => d.depName === "python");
+check(pep.length > 0, "pep621 requires-python is still extracted (so the disable below is meaningful)");
 check(!resolved.some((r) => r.manager === "pep621" && r.dep.depName === "python" && r.config.enabled !== false), "pep621 requires-python is not updated");
+check(third.every((r) => r.update.releaseTimestamp), "third-party updates carry a releaseTimestamp (timestamp-required cannot stall)");
 
 // 6. Lock file maintenance has no age of its own.
 check(preset.lockFileMaintenance.minimumReleaseAge === null, "lockFileMaintenance.minimumReleaseAge is null");
 
 // 7. One writer per site: a mise pin site yields exactly one dependency record
 // per (file, field), so no two managers race over the same bytes.
-const miseDeps = resolved.filter((r) => ["jdx/mise", "ghcr.io/jdx/mise"].includes(r.dep.packageName) && r.update.updateType !== "pinDigest");
+const miseDeps = resolved.filter((r) => ["jdx/mise", "ghcr.io/jdx/mise"].includes(r.dep.packageName) && r.update.updateType !== "pinDigest" && r.update.updateType !== "major");
 const perSite = new Map();
 for (const r of miseDeps) perSite.set(`${r.packageFile}:${r.dep.currentValue}`, [...(perSite.get(`${r.packageFile}:${r.dep.currentValue}`) ?? []), r.manager]);
 for (const [site, managers] of perSite) check(managers.length === 1, `mise site ${site} has exactly one writer (${managers.join(",")})`);
@@ -132,14 +135,14 @@ check(!miseDeps.some((r) => r.manager === "jsonata" && r.packageFile.endsWith(".
 // moves the floor, the package refs and the tool pin onto one branch and one version.
 const hkSites = ["hk-config/presets.pkl", "hk-config/helpers.pkl", "hk-config/mise.toml"];
 for (const site of hkSites) {
-	const rowsHere = resolved.filter((r) => r.packageFile === site && r.dep.packageName === "jdx/hk");
+	const rowsHere = resolved.filter((r) => r.packageFile === site && r.dep.packageName === "jdx/hk" && r.update.updateType !== "major");
 	check(rowsHere.length > 0, `hk site ${site} is extracted (${rowsHere.length} dep records)`);
 }
-const hkRows = resolved.filter((r) => hkSites.includes(r.packageFile) && r.dep.packageName === "jdx/hk");
+const hkRows = resolved.filter((r) => hkSites.includes(r.packageFile) && r.dep.packageName === "jdx/hk" && r.update.updateType !== "major");
 check(new Set(hkRows.map((r) => r.branch)).size === 1, `hk-config fixture bumps on one branch: ${[...new Set(hkRows.map((r) => r.branch))].join(", ")}`);
 check(new Set(hkRows.map((r) => r.update.newValue)).size === 1, "hk-config fixture bumps to one version");
-check(resolved.filter((r) => r.packageFile === "hk-config/presets.pkl" && r.dep.packageName === "jdx/hk").length === 2, "presets.pkl: runtime amends and min_hk_version floor are both covered");
-check(resolved.filter((r) => r.packageFile === "hk-config/helpers.pkl" && r.dep.packageName === "jdx/hk").length === 2, "helpers.pkl: both package imports are covered");
+check(resolved.filter((r) => r.packageFile === "hk-config/presets.pkl" && r.dep.packageName === "jdx/hk" && r.update.updateType !== "major").length === 2, "presets.pkl: runtime amends and min_hk_version floor are both covered");
+check(resolved.filter((r) => r.packageFile === "hk-config/helpers.pkl" && r.dep.packageName === "jdx/hk" && r.update.updateType !== "major").length === 2, "helpers.pkl: both package imports are covered");
 
 if (failures.length > 0) {
 	console.error(`\n${failures.length} assertion(s) failed`);

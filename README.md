@@ -15,8 +15,8 @@ In the project's `renovate.json5`, extend the preset **pinned to a release tag**
 ```
 
 The tag is the consumer contract. A consumer only changes behaviour when it moves to a new tag, and a bad release is
-rolled back by pointing at the previous one. Renovate itself proposes the move: its `config:best-practices` base keeps
-`github>ray-manaloto/renovate-config#vX.Y.Z` references current, and because this preset requires Dependency
+rolled back by pointing at the previous one. Renovate itself proposes the move: its default-on `renovate-config` manager updates
+`github>ray-manaloto/renovate-config#vX.Y.Z` references, and because this preset requires Dependency
 Dashboard approval for every update to `ray-manaloto/renovate-config`, the bump waits for you to tick it. Do not extend
 the bare `github>ray-manaloto/renovate-config`: that floats on `main` and skips the review.
 
@@ -38,7 +38,7 @@ re-enables automerge for a major or a policy repo takes that decision on itself.
   `ray-manaloto/hk-config` and `ray-manaloto/actions` (digest and pin included), need Dependency Dashboard approval and
   are never automerged.
 - **Automerge:** minor, patch and digest updates automerge once CI is green. `platformAutomerge` is off, so Renovate
-  merges the branch itself rather than handing it to GitHub's auto-merge. Make the CI check required on the default
+  merges the PR itself through the API once checks pass, rather than handing it to GitHub's auto-merge. Make the CI check required on the default
   branch so green means something.
 - **PR limits:** 4 per hour and 10 open at a time. Daily zero-touch updates are a handful of PRs, so the hourly cap only
   matters on a first run, where it spreads the backlog over a few hours instead of flooding CI. The concurrent cap is
@@ -53,7 +53,7 @@ re-enables automerge for a major or a policy repo takes that decision on itself.
   `mise.<env>.toml` variants). The `jdx/mise-action` `version` input has a single writer, Renovate's native
   github-actions manager; a second JSONata rule on the same field produced duplicate records, so none exists.
 - **One mise branch:** the `jdx/mise` releases, the `jdx/mise-action` `version` input, `min_version` and the
-  `ghcr.io/jdx/mise` image are one group, so a mise bump is a single PR that moves every pin site together. Release tags
+  `ghcr.io/jdx/mise` image are one group, so a mise bump is a single PR that moves every pin site together (a CalVer year bump is a major, so it is its own approval-gated PR). Release tags
   carry a `v` prefix that the custom managers strip, so values stay `2026.11.16`, not `v2026.11.16`.
 - Groups hk, hk-config and usage updates. Leaves `requires-python` alone (`:pinVersions` would rewrite a range to an
   exact pin) and ignores mise's generated lock sidecars.
