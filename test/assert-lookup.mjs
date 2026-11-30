@@ -1,0 +1,148 @@
+// Asserts the policy in default.json against a Renovate lookup report.
+// usage: node assert-lookup.mjs <report.json>
+//
+// The report comes from `renovate --platform=local --dry-run=lookup` run over
+// test/fixtures. Lookup stops before branch processing, so approval, automerge
+// and release-age decisions are resolved here with Renovate's own packageRules
+// matcher (the same one the bot runs), fed with every update in the report.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const preset = JSON.parse(readFileSync(join(here, "..", "default.json"), "utf8"));
+const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+
+// RENOVATE_DIR is the installed renovate package (set by lookup.sh).
+const renovateRoot = process.env.RENOVATE_DIR;
+if (!renovateRoot) throw new Error("set RENOVATE_DIR to the renovate package directory");
+const { applyPackageRules } = await import(pathToFileURL(join(renovateRoot, "dist/util/package-rules/index.js")).href);
+
+const failures = [];
+const check = (ok, message) => {
+	console.log(`${ok ? "ok  " : "FAIL"} ${message}`);
+	if (!ok) failures.push(message);
+};
+
+const files = report.repositories.local.packageFiles;
+const rows = [];
+for (const [manager, entries] of Object.entries(files)) {
+	for (const entry of entries) {
+		for (const dep of entry.deps) {
+			for (const update of dep.updates ?? []) {
+				rows.push({ manager, packageFile: entry.packageFile, dep, update });
+			}
+		}
+	}
+}
+
+// Resolve the policy fields for one update, starting from the preset's own
+// top-level values (the preset's packageRules are applied on top).
+const baseKeys = ["minimumReleaseAge", "minimumReleaseAgeBehaviour", "minimumReleaseAgeBuffer", "internalChecksFilter"];
+const resolve1 = async ({ manager, packageFile, dep, update }) => {
+	const config = {
+		...Object.fromEntries(baseKeys.map((key) => [key, preset[key]])),
+		manager,
+		packageFile,
+		depName: dep.depName,
+		packageName: dep.packageName ?? dep.depName,
+		datasource: dep.datasource,
+		currentValue: dep.currentValue,
+		depType: dep.depType,
+		updateType: update.updateType,
+		isMajor: update.updateType === "major",
+		packageRules: preset.packageRules,
+	};
+	return applyPackageRules(config, "lookup");
+};
+
+const resolved = [];
+for (const row of rows) {
+	const config = await resolve1(row);
+	resolved.push({ ...row, config, branch: row.update.branchName });
+}
+
+const table = resolved.map((r) => ({
+	dep: r.dep.depName,
+	ds: r.dep.datasource,
+	type: r.update.updateType,
+	branch: r.branch,
+	age: r.config.minimumReleaseAge ?? "none",
+	behaviour: r.config.minimumReleaseAgeBehaviour,
+	approval: r.config.dependencyDashboardApproval === true,
+	automerge: r.config.automerge === false ? "off" : "inherited",
+}));
+console.table(table);
+
+// 1. The mise group: every pin site lands on one branch.
+const mise = resolved.filter(
+	(r) => ["jdx/mise", "ghcr.io/jdx/mise"].includes(r.dep.packageName) && r.update.updateType !== "pinDigest",
+);
+const miseSites = new Set(mise.map((r) => `${r.manager}:${r.packageFile}`));
+check(
+	["mise.toml", ".github/workflows/ci.yml", "Dockerfile"].every((f) => [...miseSites].some((s) => s.endsWith(`:${f}`))),
+	`mise sites found: ${[...miseSites].join(", ")}`,
+);
+check(new Set(mise.map((r) => r.branch)).size === 1, `mise group is one branch: ${[...new Set(mise.map((r) => r.branch))].join(", ")}`);
+check(mise.every((r) => /^\d{4}\.\d+\.\d+$/.test(r.update.newValue) && !r.update.newValue.startsWith("v")), "mise new values carry no v prefix");
+
+// 2. Majors need approval and never automerge, and sit on their own branch.
+const majors = resolved.filter((r) => r.update.updateType === "major");
+check(majors.length >= 2, `fixtures produce major updates (${majors.map((r) => r.dep.depName).join(", ")})`);
+for (const r of majors) {
+	check(r.config.dependencyDashboardApproval === true && r.config.automerge === false, `major ${r.dep.depName} awaits approval, no automerge`);
+	check(!mise.some((m) => m.branch === r.branch), `major ${r.dep.depName} is not on the mise branch`);
+}
+
+// 3. Policy repositories need approval for every update type.
+const policy = resolved.filter((r) => r.dep.packageName === "ray-manaloto/hk-config");
+check(policy.length > 0, "fixtures produce an hk-config update");
+for (const r of policy) {
+	check(r.config.dependencyDashboardApproval === true && r.config.automerge === false, `policy ${r.dep.depName} ${r.update.updateType} awaits approval, no automerge`);
+}
+
+// 4. Release age: one hour from the preset, none for jdx and ray-manaloto.
+const third = resolved.filter((r) => ["node", "actions/checkout"].includes(r.dep.depName) && r.update.updateType !== "pin");
+check(third.length > 0 && third.every((r) => r.config.minimumReleaseAge === "1 hour"), "third-party updates carry minimumReleaseAge 1 hour");
+check(third.every((r) => r.config.minimumReleaseAgeBehaviour === "timestamp-required"), "third-party updates require a release timestamp");
+const own = resolved.filter((r) => ["ray-manaloto/hk-config", "jdx/mise", "jdx/hk"].includes(r.dep.packageName) || r.dep.packageName === "ghcr.io/jdx/mise");
+check(own.length > 0 && own.every((r) => !r.config.minimumReleaseAge), "jdx and ray-manaloto updates have no release age");
+const attachments = resolved.filter((r) => r.dep.datasource === "github-release-attachments");
+check(attachments.length > 0 && attachments.every((r) => r.config.minimumReleaseAgeBehaviour === "timestamp-optional"), "github-release-attachments is timestamp-optional");
+const docker = resolved.filter((r) => r.dep.datasource === "docker");
+check(docker.length > 0 && docker.every((r) => r.config.minimumReleaseAgeBehaviour === "timestamp-optional"), "docker (no ghcr timestamps) is timestamp-optional");
+const pins = resolved.filter((r) => ["pin", "pinDigest"].includes(r.update.updateType));
+check(pins.length > 0 && pins.every((r) => !r.config.minimumReleaseAge), "pin and pinDigest updates carry no release age");
+
+// 5. requires-python must never be rewritten to a pin.
+check(!resolved.some((r) => r.manager === "pep621" && r.dep.depName === "python" && r.config.enabled !== false), "pep621 requires-python is not updated");
+
+// 6. Lock file maintenance has no age of its own.
+check(preset.lockFileMaintenance.minimumReleaseAge === null, "lockFileMaintenance.minimumReleaseAge is null");
+
+// 7. One writer per site: a mise pin site yields exactly one dependency record
+// per (file, field), so no two managers race over the same bytes.
+const miseDeps = resolved.filter((r) => ["jdx/mise", "ghcr.io/jdx/mise"].includes(r.dep.packageName) && r.update.updateType !== "pinDigest");
+const perSite = new Map();
+for (const r of miseDeps) perSite.set(`${r.packageFile}:${r.dep.currentValue}`, [...(perSite.get(`${r.packageFile}:${r.dep.currentValue}`) ?? []), r.manager]);
+for (const [site, managers] of perSite) check(managers.length === 1, `mise site ${site} has exactly one writer (${managers.join(",")})`);
+check(!miseDeps.some((r) => r.manager === "jsonata" && r.packageFile.endsWith(".yml")), "no JSONata writer on workflow files (native github-actions owns with.version)");
+
+// 8. hk lockstep: the hk-config-shaped fixture (presets.pkl, helpers.pkl, mise.toml)
+// moves the floor, the package refs and the tool pin onto one branch and one version.
+const hkSites = ["hk-config/presets.pkl", "hk-config/helpers.pkl", "hk-config/mise.toml"];
+for (const site of hkSites) {
+	const rowsHere = resolved.filter((r) => r.packageFile === site && r.dep.packageName === "jdx/hk");
+	check(rowsHere.length > 0, `hk site ${site} is extracted (${rowsHere.length} dep records)`);
+}
+const hkRows = resolved.filter((r) => hkSites.includes(r.packageFile) && r.dep.packageName === "jdx/hk");
+check(new Set(hkRows.map((r) => r.branch)).size === 1, `hk-config fixture bumps on one branch: ${[...new Set(hkRows.map((r) => r.branch))].join(", ")}`);
+check(new Set(hkRows.map((r) => r.update.newValue)).size === 1, "hk-config fixture bumps to one version");
+check(resolved.filter((r) => r.packageFile === "hk-config/presets.pkl" && r.dep.packageName === "jdx/hk").length === 2, "presets.pkl: runtime amends and min_hk_version floor are both covered");
+check(resolved.filter((r) => r.packageFile === "hk-config/helpers.pkl" && r.dep.packageName === "jdx/hk").length === 2, "helpers.pkl: both package imports are covered");
+
+if (failures.length > 0) {
+	console.error(`\n${failures.length} assertion(s) failed`);
+	process.exit(1);
+}
+console.log("\nall assertions passed");

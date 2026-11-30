@@ -4,9 +4,7 @@
     "config:best-practices",
     ":pinVersions",
     ":automergeMinor",
-    ":automergeDigest",
-    ":prHourlyLimitNone",
-    ":prConcurrentLimitNone"
+    ":automergeDigest"
   ],
   "ignorePresets": [
     ":ignoreModulesAndTests",
@@ -16,12 +14,19 @@
     "dependencies",
     "{{#unless (or (equals manager 'regex') (equals manager 'jsonata'))}}{{manager}}{{/unless}}"
   ],
+  "minimumReleaseAge": "1 hour",
+  "minimumReleaseAgeBuffer": null,
+  "minimumReleaseAgeBehaviour": "timestamp-required",
+  "internalChecksFilter": "strict",
+  "platformAutomerge": false,
+  "prHourlyLimit": 4,
+  "prConcurrentLimit": 10,
   "customManagers": [
     {
       "customType": "regex",
       "description": "Updates hk Pkl package imports",
       "managerFilePatterns": [
-        "/(^|/)hk\\.pkl$/"
+        "/\\.pkl$/"
       ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "hk",
@@ -36,7 +41,7 @@
       "customType": "regex",
       "description": "Updates ray-manaloto hk-config preset imports in hk.pkl",
       "managerFilePatterns": [
-        "/(^|/)hk\\.pkl$/"
+        "/\\.pkl$/"
       ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "hk-config",
@@ -48,31 +53,31 @@
       "autoReplaceStringTemplate": "https://raw.githubusercontent.com/ray-manaloto/hk-config/v{{{newValue}}}/"
     },
     {
-      "customType": "jsonata",
-      "description": "Updates mise versions in GitHub Actions",
+      "customType": "regex",
+      "description": "Updates the min_hk_version floor in Pkl files",
       "managerFilePatterns": [
-        "/(^|/)(workflow-templates|\\.(?:github|gitea|forgejo)/(?:workflows|actions))/.+\\.ya?ml$/",
-        "/(^|/)action\\.ya?ml$/"
+        "/\\.pkl$/"
       ],
-      "fileFormat": "yaml",
       "datasourceTemplate": "github-releases",
-      "depNameTemplate": "mise",
-      "packageNameTemplate": "jdx/mise",
+      "depNameTemplate": "hk",
+      "packageNameTemplate": "jdx/hk",
+      "extractVersionTemplate": "^v(?<version>.+)$",
       "matchStrings": [
-        "($append($.jobs.*.steps, $.runs.steps))[$substringBefore(uses, \"@\") = \"jdx/mise-action\"].with.version.{ \"currentValue\": $ }"
+        "min_hk_version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ]
     },
     {
       "customType": "jsonata",
-      "description": "Updates min_version in mise config",
+      "description": "Updates min_version in mise config files",
       "managerFilePatterns": [
-        "/(^|/)\\.?mise\\.toml$/",
-        "/(^|/)\\.?mise/config\\.toml$/"
+        "/(^|/)\\.?mise(\\.[\\w-]+)?\\.toml$/",
+        "/(^|/)\\.?mise/config(\\.[\\w-]+)?\\.toml$/"
       ],
       "fileFormat": "toml",
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "mise",
       "packageNameTemplate": "jdx/mise",
+      "extractVersionTemplate": "^v(?<version>.+)$",
       "matchStrings": [
         "{ \"currentValue\": $.min_version }"
       ]
@@ -80,21 +85,18 @@
   ],
   "packageRules": [
     {
-      "matchDepNames": [
-        "node"
-      ],
-      "ignoreUnstable": false
-    },
-    {
+      "description": "Node: allow current (odd) releases but not pre-release suffixes",
       "matchDepNames": [
         "node"
       ],
       "matchDatasources": [
         "node-version"
       ],
+      "ignoreUnstable": false,
       "allowedVersions": "!/-/"
     },
     {
+      "description": "CPython tags follow Python versioning",
       "matchDatasources": [
         "github-tags"
       ],
@@ -105,10 +107,14 @@
       "separateMultipleMinor": true
     },
     {
-      "matchDepNames": [
-        "mise"
+      "description": "A requires-python range is a supported-version contract, and :pinVersions would rewrite it to an exact pin: leave it alone",
+      "matchManagers": [
+        "pep621"
       ],
-      "automerge": true
+      "matchDepNames": [
+        "python"
+      ],
+      "enabled": false
     },
     {
       "matchCategories": [
@@ -118,7 +124,10 @@
     },
     {
       "matchFileNames": [
-        "mise.toml"
+        "**/mise.toml",
+        "**/.mise.toml",
+        "**/mise/config.toml",
+        "**/.mise/config.toml"
       ],
       "addLabels": [
         "mise"
@@ -137,6 +146,7 @@
       "groupName": "hk-config"
     },
     {
+      "description": "One branch bumps every mise pin site together: jdx/mise-action version, mise.toml min_version, the ghcr.io/jdx/mise image and the jdx/mise releases",
       "matchDatasources": [
         "github-releases",
         "github-release-attachments",
@@ -145,11 +155,11 @@
       ],
       "matchPackageNames": [
         "jdx/mise",
-        "jdxcode/mise"
+        "jdxcode/mise",
+        "ghcr.io/jdx/mise"
       ],
       "groupName": "mise",
-      "groupSingleUpdates": true,
-      "separateMajorMinor": false
+      "groupSlug": "mise"
     },
     {
       "matchDepNames": [
@@ -165,14 +175,78 @@
         "**/.config/mise/locks/**"
       ],
       "enabled": false
+    },
+    {
+      "description": "Datasources that publish no release timestamp (Renovate's docker datasource reads one from Docker Hub only) must not freeze behind the age gate",
+      "matchDatasources": [
+        "deb",
+        "docker",
+        "git-refs",
+        "git-tags",
+        "github-release-attachments"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Digest bumps carry no release timestamp",
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Pinning the version already in use adds no new code, so it has no age to wait for",
+      "matchUpdateTypes": [
+        "pin",
+        "pinDigest"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Our own and jdx releases are trusted: no cooldown",
+      "matchDatasources": [
+        "github-releases",
+        "github-tags",
+        "github-release-attachments",
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ray-manaloto/**",
+        "ghcr.io/ray-manaloto/**",
+        "jdx/**",
+        "jdxcode/**",
+        "ghcr.io/jdx/**"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Majors need Dependency Dashboard approval and are never automerged",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Policy repositories gate every consumer: any update, including digest and pin, needs approval and is never automerged",
+      "matchPackageNames": [
+        "ray-manaloto/renovate-config",
+        "ray-manaloto/renovate-config/**",
+        "ray-manaloto/hk-config",
+        "ray-manaloto/hk-config/**",
+        "ray-manaloto/actions",
+        "ray-manaloto/actions/**"
+      ],
+      "dependencyDashboardApproval": true,
+      "automerge": false
     }
   ],
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
+    "minimumReleaseAge": null,
     "schedule": [
       "* 0-5 * * *"
     ]
-  },
-  "minimumReleaseAge": "0 days"
+  }
 }

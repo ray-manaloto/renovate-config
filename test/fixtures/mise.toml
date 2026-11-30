@@ -1,0 +1,4 @@
+min_version = "2026.10.0"
+
+[tools]
+node = "24.0.0"

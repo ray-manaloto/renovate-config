@@ -1,11 +1,15 @@
 {
 	// ref: https://docs.renovatebot.com/configuration-options/
 	$schema: "https://docs.renovatebot.com/renovate-schema.json",
+	// Dogfood the unreleased preset from main. Consumers pin a tag instead.
 	extends: ["github>ray-manaloto/renovate-config"],
+	// The lookup fixtures hold deliberately outdated pins; only the test run may update them.
+	ignorePaths: ["test/fixtures/**"],
 	customManagers: [
 		{
+			// Keeps the preset tag in the README usage examples on the latest release.
 			customType: "regex",
-			managerFilePatterns: ["/^README.md$/"],
+			managerFilePatterns: ["/^README\\.md$/"],
 			matchStrings: ["github>ray-manaloto/renovate-config#(?<currentValue>v[0-9.]+)"],
 			datasourceTemplate: "github-releases",
 			depNameTemplate: "ray-manaloto/renovate-config",
