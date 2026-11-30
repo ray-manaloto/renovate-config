@@ -31,7 +31,7 @@ jobs:
         with:
           version: 2026.11.16
       - name: Validate the Renovate configs
-        run: mise run check
+        run: exit 1 # throwaway
       - name: Look up the fixtures with the preset
         env:
           GITHUB_COM_TOKEN: ${{ github.token }}
