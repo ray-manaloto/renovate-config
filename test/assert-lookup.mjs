@@ -126,9 +126,9 @@ check(preset.lockFileMaintenance.minimumReleaseAge === null, "lockFileMaintenanc
 // 7. One writer per site: a mise pin site yields exactly one dependency record
 // per (file, field), so no two managers race over the same bytes.
 const miseDeps = resolved.filter((r) => ["jdx/mise", "ghcr.io/jdx/mise"].includes(r.dep.packageName) && r.update.updateType !== "pinDigest" && r.update.updateType !== "major");
-const perSite = new Map();
-for (const r of miseDeps) perSite.set(`${r.packageFile}:${r.dep.currentValue}`, [...(perSite.get(`${r.packageFile}:${r.dep.currentValue}`) ?? []), r.manager]);
-for (const [site, managers] of perSite) check(managers.length === 1, `mise site ${site} has exactly one writer (${managers.join(",")})`);
+const perSite = new Map(); // site -> distinct dependency records (one record can carry several updates)
+for (const r of miseDeps) { const k = `${r.packageFile}:${r.dep.currentValue}`; perSite.set(k, (perSite.get(k) ?? new Map()).set(r.dep, r.manager)); }
+for (const [site, deps] of perSite) check(deps.size === 1, `mise site ${site} has exactly one writer (${[...deps.values()].join(",")})`);
 check(!miseDeps.some((r) => r.manager === "jsonata" && r.packageFile.endsWith(".yml")), "no JSONata writer on workflow files (native github-actions owns with.version)");
 
 // 8. hk lockstep: the hk-config-shaped fixture (presets.pkl, helpers.pkl, mise.toml)

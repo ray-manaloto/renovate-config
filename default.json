@@ -190,7 +190,8 @@
         "docker",
         "git-refs",
         "git-tags",
-        "github-release-attachments"
+        "github-release-attachments",
+        "java-version"
       ],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
