@@ -10,7 +10,7 @@ In the project's `renovate.json5`:
 ```json5
 {
 	$schema: "https://docs.renovatebot.com/renovate-schema.json",
-	extends: ["github>ray-manaloto/renovate-config#v1.0.0"],
+	extends: ["github>ray-manaloto/renovate-config#v1.1.0"],
 }
 ```
 
