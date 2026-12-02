@@ -21,7 +21,7 @@ url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-arm64.tar.gz"
 
 [[tools."npm:renovate"]]
 version = "44.264.1"
-aube = { path = ".mise/locks/npm-renovate/44.264.1~aa673d8d", digest = "sha256:8d65fd2fc9d1e28691cc584eb8ac423f28b02a1e78b31db6e811d7a7969655f9" }
+aube = { path = ".mise/locks/npm-renovate/44.264.1~aa673d8d", digest = "sha256:8ca25b12563685758179a3ec04964ea3c834b76be4b70ef97fd94af04cbaff0d" }
 backend = "npm:renovate"
 specifiers = ["44.264.1"]
 
@@ -33,6 +33,6 @@ repository = "github.com/renovatebot/renovate"
 
 [[tools."npm:semantic-release"]]
 version = "26.0.1"
-aube = { path = ".mise/locks/npm-semantic-release/26.0.1", digest = "sha256:df1e22ebf75d6d352a34d6767dc8116ca6d7afb89297f0d4d18bebb6486de96a" }
+aube = { path = ".mise/locks/npm-semantic-release/26.0.1", digest = "sha256:63d768acb5abf37fca63737e0f92fed9e240c919065f45e889f4a9a1ce219184" }
 backend = "npm:semantic-release"
 specifiers = ["26.0.1"]
