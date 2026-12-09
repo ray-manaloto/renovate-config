@@ -156,8 +156,8 @@ packages:
       zod:
         optional: true
 
-  '@containerbase/base@15.1.17':
-    resolution: {integrity: sha512-wPLwniBWZ3XcswiDf7wyMpC9CU4jHalvZ+oO8BLf/2WiCDiiQjPPBOh7F5Ux65ZnU0Gm9iDBWCWx+Rz/njL37Q==}
+  '@containerbase/base@15.1.19':
+    resolution: {integrity: sha512-rSXf5VjBCImYJYn4iJ4NHW226xfpOFePpOMw6Dg+1YyjZm0ISs2McCdzTnP8tj4BowqDfYGBr/7uxPUELbQplQ==}
     engines: {node: '>=24.10.0'}
     peerDependencies:
       zod: ^4.0.0
@@ -1819,8 +1819,8 @@ packages:
     resolution: {integrity: sha512-TXfryirbmq34y8QBwgqCVLi+8oA3oWx2eAnSn62ITyEhEYaWRlVZ2DvMM9eZbMs/RfxPu/PK/aBLyGj4IrqMHw==}
     engines: {node: '>=18'}
 
-  parse-path@7.1.1:
-    resolution: {integrity: sha512-5n1iwx62yxX0M7hIKXl8JeRp6vrJTvjjASW2rTiebkl8F2RL9/S8hcGuwNo8IoC4AHZbeSCzNiiOZrqIWvGWtA==}
+  parse-path@7.1.2:
+    resolution: {integrity: sha512-h+A18FpPFOuix3Ep9xWZc5EekoVVlXgV9jh49DsyooTw8ZXwDtbIBqQKM8CHpxnaFtwkO+HZ63J+Z2DTfCpmBg==}
 
   parse-url@9.2.0:
     resolution: {integrity: sha512-bCgsFI+GeGWPAvAiUv63ZorMeif3/U0zaXABGJbOWt5OH2KCaPHF6S+0ok4aqM9RuIPGyZdx9tR9l13PsW4AYQ==}
@@ -2636,7 +2636,7 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@containerbase/base@15.1.17(zod@4.6.7)':
+  '@containerbase/base@15.1.19(zod@4.6.7)':
     dependencies:
       semver: 7.8.6
     optionalDependencies:
@@ -2969,7 +2969,7 @@ snapshots:
 
   '@renovatebot/osv-offline-db@4.5.11(supports-color@7.2.0)(zod@4.6.7)':
     dependencies:
-      '@containerbase/base': 15.1.17(zod@4.6.7)
+      '@containerbase/base': 15.1.19(zod@4.6.7)
       debug: 4.4.3(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
@@ -3110,7 +3110,7 @@ snapshots:
 
   '@types/parse-path@7.1.0':
     dependencies:
-      parse-path: 7.1.1
+      parse-path: 7.1.2
 
   '@types/responselike@1.0.3':
     dependencies:
@@ -4531,14 +4531,14 @@ snapshots:
 
   parse-ms@4.0.0: {}
 
-  parse-path@7.1.1:
+  parse-path@7.1.2:
     dependencies:
       protocols: 2.0.3
 
   parse-url@9.2.0:
     dependencies:
       '@types/parse-path': 7.1.0
-      parse-path: 7.1.1
+      parse-path: 7.1.2
 
   path-is-absolute@1.0.1:
     optional: true
