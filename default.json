@@ -54,6 +54,20 @@
     },
     {
       "customType": "regex",
+      "description": "Updates commit-pinned ray-manaloto hk-config imports in hk.pkl (tags are movable, so consumers pin the 40-character commit sha; the new pin follows main)",
+      "managerFilePatterns": [
+        "/(^|/)hk\\.pkl$/"
+      ],
+      "datasourceTemplate": "git-refs",
+      "depNameTemplate": "hk-config",
+      "packageNameTemplate": "https://github.com/ray-manaloto/hk-config",
+      "currentValueTemplate": "main",
+      "matchStrings": [
+        "https://raw\\.githubusercontent\\.com/ray-manaloto/hk-config/(?<currentDigest>[a-f0-9]{40})/"
+      ]
+    },
+    {
+      "customType": "regex",
       "description": "Updates the min_hk_version floor in Pkl files",
       "managerFilePatterns": [
         "/\\.pkl$/"
@@ -236,17 +250,45 @@
       "automerge": false
     },
     {
-      "description": "Policy repositories gate every consumer: any update, including digest and pin, needs approval and is never automerged",
+      "description": "ray-manaloto/actions still gates every consumer: any update, including digest and pin, needs approval and is never automerged",
       "matchPackageNames": [
-        "ray-manaloto/renovate-config",
-        "ray-manaloto/renovate-config/**",
-        "ray-manaloto/hk-config",
-        "ray-manaloto/hk-config/**",
         "ray-manaloto/actions",
         "ray-manaloto/actions/**"
       ],
       "dependencyDashboardApproval": true,
       "automerge": false
+    },
+    {
+      "description": "Our own preset pin (renovate-config): no dashboard approval, one PR per repository, automerged once the required checks pass. Majors keep the approval gate above",
+      "matchPackageNames": [
+        "ray-manaloto/renovate-config",
+        "ray-manaloto/renovate-config/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "groupName": "renovate-config",
+      "dependencyDashboardApproval": false,
+      "automerge": true
+    },
+    {
+      "description": "Our own hk-config pin, by v tag or by commit sha (matched by depName: the sha manager's package name is a git URL): no dashboard approval, one PR per repository, automerged once the required checks pass. Majors keep the approval gate above",
+      "matchDepNames": [
+        "hk-config"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "dependencyDashboardApproval": false,
+      "automerge": true
     }
   ],
   "lockFileMaintenance": {
