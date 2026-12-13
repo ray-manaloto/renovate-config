@@ -95,7 +95,8 @@ for (const r of majors) {
 }
 
 // 3. Our own preset pins (renovate-config, hk-config by tag or by commit sha)
-// need no approval and automerge, except majors, which keep the gate.
+// need no approval. Tag pins and the preset pin automerge; commit pins (git-refs)
+// never automerge, because they carry no version. Majors keep the gate.
 const ownPins = resolved.filter((r) => ["hk-config", "ray-manaloto/renovate-config"].includes(r.dep.depName));
 check(ownPins.some((r) => r.dep.depName === "hk-config" && r.dep.datasource === "github-releases"), "fixtures produce an hk-config tag update");
 check(ownPins.some((r) => r.dep.depName === "ray-manaloto/renovate-config"), "fixtures produce a renovate-config preset update");
