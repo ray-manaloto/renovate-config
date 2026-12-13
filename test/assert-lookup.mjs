@@ -102,6 +102,8 @@ check(ownPins.some((r) => r.dep.depName === "ray-manaloto/renovate-config"), "fi
 for (const r of ownPins) {
 	if (r.update.updateType === "major") {
 		check(r.config.dependencyDashboardApproval === true && r.config.automerge === false, `own pin ${r.dep.depName} major awaits approval, no automerge`);
+	} else if (r.dep.datasource === "git-refs") {
+		check(r.config.dependencyDashboardApproval !== true && r.config.automerge === false, `own pin ${r.dep.depName} commit pin needs no approval, no automerge`);
 	} else {
 		check(r.config.dependencyDashboardApproval !== true && r.config.automerge !== false, `own pin ${r.dep.depName} ${r.update.updateType} needs no approval and automerges`);
 	}
@@ -117,7 +119,7 @@ check(
 	new Set(shaPins.map((r) => r.branch)).size === 1 && ownPins.filter((r) => r.dep.depName === "hk-config" && r.update.updateType !== "major").every((r) => r.branch === shaPins[0].branch),
 	"hk-config tag and commit pins share one branch",
 );
-check(shaPins.every((r) => r.config.dependencyDashboardApproval !== true && r.config.automerge !== false), "hk.pkl commit pins need no approval and automerge");
+check(shaPins.every((r) => r.config.dependencyDashboardApproval !== true && r.config.automerge === false), "hk.pkl commit pins need no approval but never automerge (no version, so no major gate)");
 const actionsPolicy = await applyPackageRules(
 	{ depName: "ray-manaloto/actions", packageName: "ray-manaloto/actions", datasource: "github-tags", updateType: "digest", packageRules: preset.packageRules },
 	"lookup",

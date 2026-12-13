@@ -289,6 +289,16 @@
       ],
       "dependencyDashboardApproval": false,
       "automerge": true
+    },
+    {
+      "description": "hk-config commit pins follow main and carry no version, so a breaking change cannot be told from a patch: the PR opens without dashboard approval but is never automerged",
+      "matchDepNames": [
+        "hk-config"
+      ],
+      "matchDatasources": [
+        "git-refs"
+      ],
+      "automerge": false
     }
   ],
   "lockFileMaintenance": {

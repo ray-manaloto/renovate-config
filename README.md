@@ -40,6 +40,8 @@ re-enables automerge for a major or a policy repo takes that decision on itself.
 - **Own pins:** the `ray-manaloto/renovate-config` preset reference and the `ray-manaloto/hk-config` pin (by `v` tag or
   by commit sha) need no approval for minor, patch, digest and pin updates, and automerge once the required checks
   pass. Each repository gets one PR per pin (`renovate-config`, `hk-config`). Majors keep the approval gate.
+  A commit-pinned `hk-config` update opens without approval but is never automerged: a commit pin carries no version,
+  so the major gate cannot see a breaking change.
 - **Automerge:** minor, patch and digest updates automerge once CI is green. `platformAutomerge` is off, so Renovate
   merges the PR itself through the API once checks pass, rather than handing it to GitHub's auto-merge. Make the CI check required on the default
   branch so green means something.
