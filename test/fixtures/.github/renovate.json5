@@ -1,0 +1,4 @@
+{
+	$schema: "https://docs.renovatebot.com/renovate-schema.json",
+	extends: ["github>ray-manaloto/renovate-config#v1.0.0"],
+}

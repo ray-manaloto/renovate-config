@@ -94,12 +94,38 @@ for (const r of majors) {
 	check(!mise.some((m) => m.branch === r.branch), `major ${r.dep.depName} is not on the mise branch`);
 }
 
-// 3. Policy repositories need approval for every update type.
-const policy = resolved.filter((r) => r.dep.packageName === "ray-manaloto/hk-config");
-check(policy.length > 0, "fixtures produce an hk-config update");
-for (const r of policy) {
-	check(r.config.dependencyDashboardApproval === true && r.config.automerge === false, `policy ${r.dep.depName} ${r.update.updateType} awaits approval, no automerge`);
+// 3. Our own preset pins (renovate-config, hk-config by tag or by commit sha)
+// need no approval. Tag pins and the preset pin automerge; commit pins (git-refs)
+// never automerge, because they carry no version. Majors keep the gate.
+const ownPins = resolved.filter((r) => ["hk-config", "ray-manaloto/renovate-config"].includes(r.dep.depName));
+check(ownPins.some((r) => r.dep.depName === "hk-config" && r.dep.datasource === "github-releases"), "fixtures produce an hk-config tag update");
+check(ownPins.some((r) => r.dep.depName === "ray-manaloto/renovate-config"), "fixtures produce a renovate-config preset update");
+for (const r of ownPins) {
+	if (r.update.updateType === "major") {
+		check(r.config.dependencyDashboardApproval === true && r.config.automerge === false, `own pin ${r.dep.depName} major awaits approval, no automerge`);
+	} else if (r.dep.datasource === "git-refs") {
+		check(r.config.dependencyDashboardApproval !== true && r.config.automerge === false, `own pin ${r.dep.depName} commit pin needs no approval, no automerge`);
+	} else {
+		check(r.config.dependencyDashboardApproval !== true && r.config.automerge !== false, `own pin ${r.dep.depName} ${r.update.updateType} needs no approval and automerges`);
+	}
 }
+const sha40 = /^[a-f0-9]{40}$/;
+const shaPins = resolved.filter((r) => r.dep.depName === "hk-config" && r.dep.datasource === "git-refs");
+check(shaPins.length === 2 && shaPins.every((r) => r.manager === "regex" && r.packageFile === "hk-sha/hk.pkl"), "hk.pkl commit pins (amends and import) are extracted by the regex manager");
+check(
+	shaPins.every((r) => sha40.test(r.dep.currentDigest) && r.dep.currentValue === "main" && r.update.updateType === "digest" && sha40.test(r.update.newDigest) && r.update.newDigest !== r.dep.currentDigest),
+	"hk.pkl commit pins resolve a newer digest on main",
+);
+check(
+	new Set(shaPins.map((r) => r.branch)).size === 1 && ownPins.filter((r) => r.dep.depName === "hk-config" && r.update.updateType !== "major").every((r) => r.branch === shaPins[0].branch),
+	"hk-config tag and commit pins share one branch",
+);
+check(shaPins.every((r) => r.config.dependencyDashboardApproval !== true && r.config.automerge === false), "hk.pkl commit pins need no approval but never automerge (no version, so no major gate)");
+const actionsPolicy = await applyPackageRules(
+	{ depName: "ray-manaloto/actions", packageName: "ray-manaloto/actions", datasource: "github-tags", updateType: "digest", packageRules: preset.packageRules },
+	"lookup",
+);
+check(actionsPolicy.dependencyDashboardApproval === true && actionsPolicy.automerge === false, "ray-manaloto/actions still awaits approval, no automerge");
 
 // 4. Release age: one hour from the preset, none for jdx and ray-manaloto.
 const third = resolved.filter((r) => ["node", "actions/checkout"].includes(r.dep.depName) && r.update.updateType !== "pin" && r.update.updateType !== "pinDigest");
