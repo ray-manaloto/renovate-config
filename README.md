@@ -10,15 +10,16 @@ In the project's `renovate.json5`, extend the preset **pinned to a release tag**
 ```json5
 {
 	$schema: "https://docs.renovatebot.com/renovate-schema.json",
-	extends: ["github>ray-manaloto/renovate-config#v1.2.0"],
+	extends: ["github>ray-manaloto/renovate-config#v1.2.2"],
 }
 ```
 
 The tag is the consumer contract. A consumer only changes behaviour when it moves to a new tag, and a bad release is
 rolled back by pointing at the previous one. Renovate itself proposes the move: its default-on `renovate-config` manager updates
-`github>ray-manaloto/renovate-config#vX.Y.Z` references, and because this preset requires Dependency
-Dashboard approval for every update to `ray-manaloto/renovate-config`, the bump waits for you to tick it. Do not extend
-the bare `github>ray-manaloto/renovate-config`: that floats on `main` and skips the review.
+`github>ray-manaloto/renovate-config#vX.Y.Z` references. Minor, patch, digest and pin bumps of our own pin
+(`ray-manaloto/renovate-config`) need no Dependency Dashboard approval and automerge once the required checks pass; a
+major bump still waits for you to tick it. Do not extend the bare `github>ray-manaloto/renovate-config`: that floats on
+`main` and skips the review.
 
 This repository's own `.github/renovate.json5` does extend `main`, on purpose, so the preset is exercised before it is
 tagged. It also keeps the tag in the examples above (the only place this README names a tag) on the latest release.
@@ -34,9 +35,13 @@ re-enables automerge for a major or a policy repo takes that decision on itself.
   `git-refs`, `git-tags`, `github-release-attachments`, and `docker`, which has one only on Docker Hub) and `digest`
   updates are `timestamp-optional`, so they are not stuck behind the gate; every other datasource is
   `timestamp-required`. `pin` and `pinDigest` updates and lock file maintenance carry no age.
-- **Approval:** major updates, and any update to the policy repositories `ray-manaloto/renovate-config`,
-  `ray-manaloto/hk-config` and `ray-manaloto/actions` (digest and pin included), need Dependency Dashboard approval and
-  are never automerged.
+- **Approval:** major updates, and any update to the policy repository `ray-manaloto/actions` (digest and pin
+  included), need Dependency Dashboard approval and are never automerged.
+- **Own pins:** the `ray-manaloto/renovate-config` preset reference and the `ray-manaloto/hk-config` pin (by `v` tag or
+  by commit sha) need no approval for minor, patch, digest and pin updates, and automerge once the required checks
+  pass. Each repository gets one PR per pin (`renovate-config`, `hk-config`). Majors keep the approval gate.
+  A commit-pinned `hk-config` update opens without approval but is never automerged: a commit pin carries no version,
+  so the major gate cannot see a breaking change.
 - **Automerge:** minor, patch and digest updates automerge once CI is green. `platformAutomerge` is off, so Renovate
   merges the PR itself through the API once checks pass, rather than handing it to GitHub's auto-merge. Make the CI check required on the default
   branch so green means something.
@@ -48,7 +53,8 @@ re-enables automerge for a major or a policy repo takes that decision on itself.
   files. It has no release age of its own, since a synthetic update has no single release to date.
 - **Custom managers:** the hk Pkl package imports and the `min_hk_version` floor in any `*.pkl` file (hk-config keeps
   them in `presets.pkl` and `helpers.pkl`, so an hk bump moves the runtime, the package refs and the floor together with
-  the `mise.toml` tool pin), the [ray-manaloto/hk-config](https://github.com/ray-manaloto/hk-config) raw-URL imports,
+  the `mise.toml` tool pin), the [ray-manaloto/hk-config](https://github.com/ray-manaloto/hk-config) raw-URL imports (by `v` tag in any `*.pkl`
+  file, and by 40-character commit sha in `hk.pkl`, which follows `main`),
   and `min_version` in `mise.toml`, `.mise.toml`, `mise/config.toml` and `.mise/config.toml` (including
   `mise.<env>.toml` variants). The `jdx/mise-action` `version` input has a single writer, Renovate's native
   github-actions manager; a second JSONata rule on the same field produced duplicate records, so none exists.
