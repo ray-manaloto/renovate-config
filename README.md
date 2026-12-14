@@ -10,7 +10,7 @@ In the project's `renovate.json5`, extend the preset **pinned to a release tag**
 ```json5
 {
 	$schema: "https://docs.renovatebot.com/renovate-schema.json",
-	extends: ["github>ray-manaloto/renovate-config#v1.2.0"],
+	extends: ["github>ray-manaloto/renovate-config#v1.2.2"],
 }
 ```
 
