@@ -32,10 +32,10 @@ trust_policy_excludes = '["@yarnpkg/libzip@3.2.2"]'
 repository = "github.com/renovatebot/renovate"
 
 [[tools."npm:semantic-release"]]
-version = "26.0.2"
-aube = { path = ".mise/locks/npm-semantic-release/26.0.2", digest = "sha256:514f6c62e023d600cb700aaa58241c7ed3eada33224c3b34ddd7237d3f070272" }
+version = "26.0.3"
+aube = { path = ".mise/locks/npm-semantic-release/26.0.3", digest = "sha256:acd4f13725f3ecad3b0279eb8c64a3315139e120ef3376d489635710d7bfc458" }
 backend = "npm:semantic-release"
-specifiers = ["26.0.2"]
+specifiers = ["26.0.3"]
 
 [tools."npm:semantic-release".provenance]
 repository = "github.com/semantic-release/semantic-release"
