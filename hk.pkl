@@ -1,0 +1,40 @@
+// hk configuration for renovate-config: https://hk.jdx.dev/configuration
+//
+// Part of the shared validate gate (same gate in CI, pre-push and deps:bulk): `mise run validate`
+// runs `hk check --all`, then `mise doctor project`. On Ray's hosts the global git hooks from
+// dotfiles-v2 run `hk run pre-push` and `mise doctor project` on every push, so pre-push below
+// carries the same steps as check.
+amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.pkl"
+
+min_hk_version = "2.15.0"
+
+// Offline and fast: the preset and this repo's own Renovate config parse under --strict.
+local validator = new Step {
+  check = "mise run check"
+}
+
+// Network lookup dry run against test/fixtures; needs a read-only GitHub token. CI passes
+// GITHUB_COM_TOKEN; locally it falls back to the gh login without printing it.
+local lookup = new Step {
+  exclusive = true
+  check = #"GITHUB_COM_TOKEN="${GITHUB_COM_TOKEN:-${GITHUB_TOKEN:-$(gh auth token)}}" mise run test"#
+}
+
+steps {
+  ["renovate-config-validator"] = validator
+}
+
+hooks {
+  ["check"] {
+    steps {
+      ["renovate-config-validator"] = validator
+      ["lookup"] = lookup
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["renovate-config-validator"] = validator
+      ["lookup"] = lookup
+    }
+  }
+}
