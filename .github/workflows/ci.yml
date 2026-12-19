@@ -29,7 +29,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.12
       # The shared validate gate (same in CI, pre-push and deps:bulk): hk check --all runs the
       # Renovate config validator and the fixture lookup, then mise doctor project runs
       # hk-validate and mise-lock-check.
