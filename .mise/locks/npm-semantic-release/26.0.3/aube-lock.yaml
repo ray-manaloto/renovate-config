@@ -269,12 +269,12 @@ packages:
     resolution: {integrity: sha512-GW4qUsfFo59d0HbUibDlWv5wPz+vAAcaTWbKIuKCf0JkC7wWkSyf8f13IpXn5JkeMlB2P8iTSSIjwXljorg2vA==}
     engines: {node: '>=22'}
 
-  conventional-changelog-angular@9.4.2:
-    resolution: {integrity: sha512-GqQSO787JLLgI8MMoJUbtTbFfdMUR7P6PUBg+p4fpcFmfWm/cMxcL4ELl6d2gRRu0dCRKri3WbVekEop27KaXQ==}
+  conventional-changelog-angular@9.4.3:
+    resolution: {integrity: sha512-yaKEMA+mPsJRqR4qGz6gO8ZrmZkImmxe84S005XhDuQT1Y8laa6eFM8rpV0KnFSXRwleXVHGFVLeW6EL3MT8FA==}
     engines: {node: '>=22'}
 
-  conventional-changelog-conventionalcommits@10.4.2:
-    resolution: {integrity: sha512-kc3D84Ljlocr3NR2vvz0CNoaZAjHZq2T6dN61gsXB81jowO9nc1ucQr3xmVPnwfyfABWi3gf3eUbN0ZoF8/iHw==}
+  conventional-changelog-conventionalcommits@10.4.3:
+    resolution: {integrity: sha512-QdZaVUsgAa2TGNmpiUi+oIcqW/jL4q2N4hoG9z6qoTk7LRY7/+PLBeDEqkdVtXTan1LRF7utdp3tOONOkmb+6w==}
     engines: {node: '>=22'}
 
   conventional-changelog-writer@9.3.0:
@@ -587,8 +587,8 @@ packages:
   lodash.uniqby@4.7.0:
     resolution: {integrity: sha512-e/zcLx6CSbmaEgFHCA7BnoQKyCtKMxnuWrJygbwPs/AIn+IMKl66L8/s+wBUn5LRw2pZx3bUHibiV1b6aTWIww==}
 
-  lru-cache@11.6.3:
-    resolution: {integrity: sha512-bRx0MIfLd1NVOLmgnbTRw81pAj6UkXquFg2M3n6e2f8Bsw2C3Woh0gNMIgYdeZ8pbiPCEGAMBC1iy1FOjVLosg==}
+  lru-cache@11.6.4:
+    resolution: {integrity: sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==}
     engines: {node: 20 || >=22}
 
   make-asynchronous@1.1.0:
@@ -1184,8 +1184,8 @@ snapshots:
   '@semantic-release/commit-analyzer@14.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
       '@semantic-release/core': 1.0.0(supports-color@7.2.0)
-      conventional-changelog-angular: 9.4.2
-      conventional-changelog-conventionalcommits: 10.4.2
+      conventional-changelog-angular: 9.4.3
+      conventional-changelog-conventionalcommits: 10.4.3
       conventional-commits-filter: 6.0.1
       conventional-commits-parser: 7.1.6
       debug: 4.4.3(supports-color@7.2.0)
@@ -1269,8 +1269,8 @@ snapshots:
   '@semantic-release/release-notes-generator@15.0.1(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
       '@semantic-release/core': 1.0.0(supports-color@7.2.0)
-      conventional-changelog-angular: 9.4.2
-      conventional-changelog-conventionalcommits: 10.4.2
+      conventional-changelog-angular: 9.4.3
+      conventional-changelog-conventionalcommits: 10.4.3
       conventional-changelog-writer: 9.3.0
       conventional-commits-filter: 6.0.1
       conventional-commits-parser: 7.1.6
@@ -1395,11 +1395,11 @@ snapshots:
 
   content-type@3.1.1: {}
 
-  conventional-changelog-angular@9.4.2:
+  conventional-changelog-angular@9.4.3:
     dependencies:
       '@conventional-changelog/template': 1.4.2
 
-  conventional-changelog-conventionalcommits@10.4.2:
+  conventional-changelog-conventionalcommits@10.4.3:
     dependencies:
       '@conventional-changelog/template': 1.4.2
 
@@ -1576,11 +1576,11 @@ snapshots:
 
   hosted-git-info@10.1.1:
     dependencies:
-      lru-cache: 11.6.3
+      lru-cache: 11.6.4
 
   hosted-git-info@9.0.3:
     dependencies:
-      lru-cache: 11.6.3
+      lru-cache: 11.6.4
 
   http-proxy-agent@9.1.0(supports-color@7.2.0):
     dependencies:
@@ -1689,7 +1689,7 @@ snapshots:
 
   lodash.uniqby@4.7.0: {}
 
-  lru-cache@11.6.3: {}
+  lru-cache@11.6.4: {}
 
   make-asynchronous@1.1.0:
     dependencies:
