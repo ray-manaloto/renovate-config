@@ -435,8 +435,8 @@ packages:
     resolution: {integrity: sha512-kVCxPF3vQM/N0B1PmoqVUqgHP+EeVjmZSQn+1oCRPxd2P21P2F19lIgbR3HBosbB1PUhOAoctJnfEn2GbN2eZA==}
     engines: {node: '>=18'}
 
-  git-log-parser@1.2.1:
-    resolution: {integrity: sha512-PI+sPDvHXNPl5WNOErAK05s3j0lgwUzMN6o8cyQrDaKfT3qd7TmNJKeXX+SknI5I0QhG5fVPAEwSY4tRGDtYoQ==}
+  git-log-parser@1.2.2:
+    resolution: {integrity: sha512-yPMOXuhp3r3znnSvoKSggnGKOC1NVmGUN59HqUo2ThLi4C/XZ58PMzwrNQM7Tp6Ud8SG37yBs+DFYdEUcMAbkQ==}
 
   graceful-fs@4.2.10:
     resolution: {integrity: sha512-9ByhssR2fPVsNZj478qUUbKfmL0+t5BDVyjShtyZZLiK7ZDAArFFfopyOTj0M05wE2tJPisA4iTnnXl2YoPvOA==}
@@ -857,8 +857,8 @@ packages:
   spdx-license-ids@3.0.24:
     resolution: {integrity: sha512-cLS9TtWkIQFyLkJ3/5aFQAOHOSKTlOs/7WDut/XPSdjom1fJhUdkepeJAKXa9Y05+FabHd0sti+Et559vDtkpQ==}
 
-  split2@1.0.0:
-    resolution: {integrity: sha512-NKywug4u4pX/AZBB1FCPzZ6/7O+Xhz1qMVbzTvvKvikjO99oPN87SkK08mEY9P63/5lWjK+wgOOgApnTg5r6qg==}
+  split2@2.2.0:
+    resolution: {integrity: sha512-RAb22TG39LhI31MbreBgIuKiIKhVsawfTgEGqKHTK87aG+ul/PB8Sqoi3I7kVdRWiCfrKxK3uo4/YUkpNvhPbw==}
 
   stream-combiner2@1.1.1:
     resolution: {integrity: sha512-3PnJbYgS56AeWgtKF5jtJRT6uFJe56Z0Hc5Ngg/6sI6rIt8iiMBTa9cvdyFfpMQjaVHr8dusbNeFGIIonxOvKw==}
@@ -1206,7 +1206,7 @@ snapshots:
       execa: 10.2.1
       figures: 6.1.0
       get-stream: 6.0.1
-      git-log-parser: 1.2.1
+      git-log-parser: 1.2.2
       hook-std: 4.0.0
       hosted-git-info: 10.1.1
       import-from-esm: 2.0.0(supports-color@7.2.0)
@@ -1553,11 +1553,11 @@ snapshots:
       '@sec-ant/readable-stream': 0.4.1
       is-stream: 4.0.1
 
-  git-log-parser@1.2.1:
+  git-log-parser@1.2.2:
     dependencies:
       argv-formatter: 1.0.0
       spawn-error-forwarder: 1.0.0
-      split2: 1.0.0
+      split2: 2.2.0
       stream-combiner2: 1.1.1
       through2: 2.0.5
       traverse: 0.6.8
@@ -2010,7 +2010,7 @@ snapshots:
 
   spdx-license-ids@3.0.24: {}
 
-  split2@1.0.0:
+  split2@2.2.0:
     dependencies:
       through2: 2.0.5
 
