@@ -1,0 +1,34 @@
+// hk configuration: https://hk.jdx.dev/configuration
+// hk-config v3.2.1, pinned to the commit in both lines.
+amends
+  "hk:/git/github.com/ray-manaloto/hk-config@3dd72e7212b6592797c04aa07b8301471db7b430/presets.pkl"
+
+import "hk:/Builtins.pkl"
+import
+  "hk:/git/github.com/ray-manaloto/hk-config@3dd72e7212b6592797c04aa07b8301471db7b430/helpers.pkl"
+
+// The lookup fixtures contain deliberately outdated pins.
+exclude = List("test/fixtures/**")
+
+// Top-level steps supply pre-commit, check and fix.
+steps =
+  helpers.pick(new Listing {
+    "betterleaks"
+    "check-merge-conflict"
+    "hk"
+  })
+
+hooks {
+  ["pre-push"] {
+    steps = (module.steps) {
+      ["betterleaks"] = (Builtins.betterleaks) {
+        scan = "commits"
+        extra_args = List("--include=merges")
+      }
+      ["renovate-config"] = new Step {
+        glob = List("default.json", ".github/renovate.json5")
+        check = "mise run check"
+      }
+    }
+  }
+}
