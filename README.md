@@ -53,8 +53,8 @@ re-enables automerge for a major or a policy repo takes that decision on itself.
   files. It has no release age of its own, since a synthetic update has no single release to date.
 - **Custom managers:** the hk Pkl package imports and the `min_hk_version` floor in any `*.pkl` file (hk-config keeps
   them in `presets.pkl` and `helpers.pkl`, so an hk bump moves the runtime, the package refs and the floor together with
-  the `mise.toml` tool pin), the [ray-manaloto/hk-config](https://github.com/ray-manaloto/hk-config) raw-URL imports (by `v` tag in any `*.pkl`
-  file, and by 40-character commit sha in `hk.pkl`, which follows `main`),
+  the `mise.toml` tool pin), the [ray-manaloto/hk-config](https://github.com/ray-manaloto/hk-config) imports (raw-URL by `v` tag in any `*.pkl`
+  file, and raw-URL or `hk:/git/` by 40-character commit sha in `hk.pkl`, which follows `main`),
   and `min_version` in `mise.toml`, `.mise.toml`, `mise/config.toml` and `.mise/config.toml` (including
   `mise.<env>.toml` variants). The `jdx/mise-action` `version` input has a single writer, Renovate's native
   github-actions manager; a second JSONata rule on the same field produced duplicate records, so none exists.
