@@ -63,7 +63,8 @@
       "packageNameTemplate": "https://github.com/ray-manaloto/hk-config",
       "currentValueTemplate": "main",
       "matchStrings": [
-        "https://raw\\.githubusercontent\\.com/ray-manaloto/hk-config/(?<currentDigest>[a-f0-9]{40})/"
+        "https://raw\\.githubusercontent\\.com/ray-manaloto/hk-config/(?<currentDigest>[a-f0-9]{40})/",
+        "hk:/git/github\\.com/ray-manaloto/hk-config@(?<currentDigest>[a-f0-9]{40})/"
       ]
     },
     {

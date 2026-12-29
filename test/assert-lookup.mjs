@@ -111,7 +111,11 @@ for (const r of ownPins) {
 }
 const sha40 = /^[a-f0-9]{40}$/;
 const shaPins = resolved.filter((r) => r.dep.depName === "hk-config" && r.dep.datasource === "git-refs");
-check(shaPins.length === 2 && shaPins.every((r) => r.manager === "regex" && r.packageFile === "hk-sha/hk.pkl"), "hk.pkl commit pins (amends and import) are extracted by the regex manager");
+for (const file of ["hk-sha/hk.pkl", "hk-git/hk.pkl"]) {
+	const here = shaPins.filter((r) => r.packageFile === file);
+	check(here.length === 2 && here.every((r) => r.manager === "regex"), `${file} commit pins (amends and import) are extracted by the regex manager`);
+}
+check(shaPins.length === 4, "all four hk.pkl commit pins (raw-URL and hk:/git/ amends and import) are extracted");
 check(
 	shaPins.every((r) => sha40.test(r.dep.currentDigest) && r.dep.currentValue === "main" && r.update.updateType === "digest" && sha40.test(r.update.newDigest) && r.update.newDigest !== r.dep.currentDigest),
 	"hk.pkl commit pins resolve a newer digest on main",
