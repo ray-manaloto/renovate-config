@@ -21,6 +21,8 @@ steps =
 hooks {
   ["pre-push"] {
     steps = (module.steps) {
+      // Compares the pushed commits with main, so it has nothing to do in the other hooks.
+      ["script-reuse"] = helpers.pick(new Listing { "script-reuse" })["script-reuse"]
       ["betterleaks"] = (Builtins.betterleaks) {
         scan = "commits"
         extra_args = List("--include=merges")
