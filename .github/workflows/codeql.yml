@@ -1,0 +1,45 @@
+name: CodeQL
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    # Weekly, Tuesday 08:19 America/Chicago (CST; an hour later in CDT).
+    - cron: "19 14 * * 2"
+  workflow_dispatch:
+# A newer PR push cancels the older analysis; every main push and scheduled run
+# finishes, so each main commit keeps its own result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions: {}
+# Advanced setup leaves dependency caching off and the init step turns TRAP
+# caching off, so CodeQL needs no Actions cache.
+cache-mode: none
+jobs:
+  analyze:
+    name: Analyze (actions)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read # for checkout
+      security-events: write # publish the CodeQL analysis to code scanning
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: actions
+          build-mode: none
+          queries: security-extended
+          trap-caching: false
+      - name: Analyze
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:actions
