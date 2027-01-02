@@ -1,11 +1,11 @@
 // hk configuration: https://hk.jdx.dev/configuration
 // hk-config v3.2.1, pinned to the commit in both lines.
 amends
-  "hk:/git/github.com/ray-manaloto/hk-config@3dd72e7212b6592797c04aa07b8301471db7b430/presets.pkl"
+  "hk:/git/github.com/ray-manaloto/hk-config@a7beca045542824266e420b989d76d6d08c19343/presets.pkl"
 
 import "hk:/Builtins.pkl"
 import
-  "hk:/git/github.com/ray-manaloto/hk-config@3dd72e7212b6592797c04aa07b8301471db7b430/helpers.pkl"
+  "hk:/git/github.com/ray-manaloto/hk-config@a7beca045542824266e420b989d76d6d08c19343/helpers.pkl"
 
 // The lookup fixtures contain deliberately outdated pins.
 exclude = List("test/fixtures/**")
